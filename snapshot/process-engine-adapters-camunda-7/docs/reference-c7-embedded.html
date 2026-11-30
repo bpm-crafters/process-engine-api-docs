@@ -15,7 +15,7 @@
         <link rel="canonical" href="https://bpm-crafters.dev/process-engine-api-docs/snapshot/process-engine-adapters-camunda-7/docs/reference-c7-embedded.html">
       
       
-        <link rel="prev" href="../../process-engine-worker/docs/process-engine-worker.html">
+        <link rel="prev" href="../../process-engine-worker/docs/idempotency.html">
       
       
         <link rel="next" href="reference-c7-remote.html">
@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -1129,6 +1129,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../process-engine-api/docs/restrictions-and-metadata.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Restrictions and Metadata
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../process-engine-api/docs/service-task-completion-api.html" class="md-nav__link">
         
   
@@ -1213,6 +1241,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../../process-engine-api/docs/lifecycle.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Process Application Lifecycle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../process-engine-api-lifecycle-springboot/docs/spring-boot-bridge.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Spring Boot Lifecycle Bridge
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../process-engine-api-testing/docs/testing-api.html" class="md-nav__link">
         
   
@@ -1249,6 +1333,62 @@
     
   
     Process Engine Worker
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../process-engine-worker/docs/process-deployment.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Process Deployment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../process-engine-worker/docs/idempotency.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Worker Idempotency
   
 
     
@@ -1425,6 +1565,17 @@
   
     <nav class="md-nav" aria-label="Configuration">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#lifecycle-managed-delivery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lifecycle-managed delivery
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#minimal-classpath" class="md-nav__link">
@@ -1899,7 +2050,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../process-engine-adapters-operaton/docs/testing-operaton-embedded.md" class="md-nav__link">
+      <a href="../../process-engine-adapters-operaton/docs/testing-operaton-embedded.html" class="md-nav__link">
         
   
   
@@ -1927,7 +2078,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../process-engine-adapters-operaton/docs/testing-operaton-remote.md" class="md-nav__link">
+      <a href="../../process-engine-adapters-operaton/docs/testing-operaton-remote.html" class="md-nav__link">
         
   
   
@@ -2131,6 +2282,11 @@ prefers Jackson 3 by default. When Spin is present, provide an explicit <code>Ad
 so the adapter matches Spin instead of relying on the default selection.</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">#</a></h2>
 <p>All embedded adapter properties use the prefix <code>dev.bpm-crafters.process-api.adapter.c7embedded</code>.</p>
+<h3 id="lifecycle-managed-delivery">Lifecycle-managed delivery<a class="headerlink" href="#lifecycle-managed-delivery" title="Permanent link">#</a></h3>
+<p>The embedded starter registers task subscriptions before entering <code>RUNNING</code>. Initial pulls then run on entry to
+<code>RUNNING</code>; recurring scheduled delivery starts in the same phase and is cancelled at <code>STOPPING</code>. Initial pulls run
+synchronously by default, so the lifecycle does not report <code>RUNNING</code> until enabled initial pulls have returned. Set
+<code>execute-initial-pull-async</code> to run an initial pull on its task worker executor instead.</p>
 <p>The adapter starter does not bring an embedded Camunda engine on its own. Add it together with a Camunda 7 embedded setup such as <code>camunda-bpm-spring-boot-starter</code> or <code>camunda-bpm-spring-boot-starter-webapp</code>.</p>
 <h3 id="minimal-classpath">Minimal classpath<a class="headerlink" href="#minimal-classpath" title="Permanent link">#</a></h3>
 <div class="highlight"><pre><span></span><code><span class="nt">&lt;dependencies&gt;</span>
@@ -2184,6 +2340,10 @@ so the adapter matches Spin instead of relying on the default selection.</p>
 </tbody>
 </table>
 <h4 id="service-tasks">Service tasks<a class="headerlink" href="#service-tasks" title="Permanent link">#</a></h4>
+<p>If Camunda confirms that a service task disappeared before a completion, BPMN error, or failure command reached it,
+the command future fails with the C7 adapter's <code>ExternalTaskNotFoundException</code>. The adapter logs the rejected command
+once at <code>DEBUG</code>, even if the handler ignores the future, and ends the local delivery with reason <code>DELETE</code>. If the
+exception propagates out of the handler, the adapter skips a follow-up failure command.</p>
 <table>
 <thead>
 <tr>
@@ -2262,10 +2422,19 @@ so the adapter matches Spin instead of relying on the default selection.</p>
 <tr>
 <td><code>execute-initial-pull-on-startup</code></td>
 <td><code>true</code></td>
-<td>Triggers one startup pull before the recurring scheduler takes over.</td>
+<td>Triggers one initial pull while the process application enters the <code>RUNNING</code> lifecycle phase, before the recurring scheduler takes over.</td>
+</tr>
+<tr>
+<td><code>execute-initial-pull-async</code></td>
+<td><code>false</code></td>
+<td>Executes the initial pull on the service-task worker executor instead of waiting for it while entering <code>RUNNING</code>.</td>
 </tr>
 </tbody>
 </table>
+<p>The default supplier tracks retries in memory only when the failure command omits the retry count. If the
+command omits the backoff, the configured retry timeout still applies. The supplier evicts the least recently used
+retry state above 10,000 tracked tasks per adapter instance. If an evicted task is retried again, its count starts
+from the configured initial retry count.</p>
 <h4 id="user-tasks_1"><code>user-tasks.*</code><a class="headerlink" href="#user-tasks_1" title="Permanent link">#</a></h4>
 <table>
 <thead>
@@ -2294,7 +2463,12 @@ so the adapter matches Spin instead of relying on the default selection.</p>
 <tr>
 <td><code>execute-initial-pull-on-startup</code></td>
 <td><code>true</code></td>
-<td>Triggers one startup pull before the recurring scheduler takes over.</td>
+<td>Triggers one initial pull while the process application enters the <code>RUNNING</code> lifecycle phase, before the recurring scheduler takes over.</td>
+</tr>
+<tr>
+<td><code>execute-initial-pull-async</code></td>
+<td><code>false</code></td>
+<td>Executes the initial pull on the user-task worker executor instead of waiting for it while entering <code>RUNNING</code>.</td>
 </tr>
 </tbody>
 </table>
@@ -2313,10 +2487,12 @@ so the adapter matches Spin instead of relying on the default selection.</p>
 <span class="w">            </span><span class="nt">retry-timeout-in-seconds</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30</span>
 <span class="w">            </span><span class="nt">retries</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
 <span class="w">            </span><span class="nt">execute-initial-pull-on-startup</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">            </span><span class="nt">execute-initial-pull-async</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 <span class="w">            </span><span class="nt">schedule-delivery-fixed-rate</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10s</span>
 <span class="w">          </span><span class="nt">user-tasks</span><span class="p">:</span>
 <span class="w">            </span><span class="nt">delivery-strategy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">embedded_scheduled</span>
 <span class="w">            </span><span class="nt">execute-initial-pull-on-startup</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">            </span><span class="nt">execute-initial-pull-async</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 <span class="w">            </span><span class="nt">schedule-delivery-fixed-rate</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10s</span>
 </code></pre></div>
 <h2 id="message-correlation">Message Correlation<a class="headerlink" href="#message-correlation" title="Permanent link">#</a></h2>
@@ -2460,6 +2636,12 @@ the real type, you want to access if reading the field. For this purpose, <code>
 <td>approve_user_task</td>
 </tr>
 <tr>
+<td>activityInstanceId</td>
+<td>String</td>
+<td>Id of the activity instance of the service task</td>
+<td>approve_user_task:a1b2c3d4</td>
+</tr>
+<tr>
 <td>processDefinitionId</td>
 <td>String</td>
 <td>Id of process definition (given at deployment time)</td>
@@ -2530,7 +2712,7 @@ auto-configured default is annotated with <code>@ConditionalOnMissingBean</code>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 11, 2026 21:43:49 UTC">November 11, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 30, 2026 14:12:08 UTC">November 30, 2026</span>
   </span>
 
     

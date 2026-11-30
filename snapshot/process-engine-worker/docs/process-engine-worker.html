@@ -18,14 +18,14 @@
         <link rel="prev" href="../../process-engine-api-testing/docs/testing-api.html">
       
       
-        <link rel="next" href="../../process-engine-adapters-camunda-7/docs/reference-c7-embedded.html">
+        <link rel="next" href="process-deployment.html">
       
       
         
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -82,7 +82,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#method-parameter-resolution" class="md-skip">
+        <a href="#framework-neutral-registration" class="md-skip">
           Skip to content
         </a>
       
@@ -1134,6 +1134,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../process-engine-api/docs/restrictions-and-metadata.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Restrictions and Metadata
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../process-engine-api/docs/service-task-completion-api.html" class="md-nav__link">
         
   
@@ -1198,6 +1226,62 @@
     
   
     User Task Support
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../process-engine-api/docs/lifecycle.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Process Application Lifecycle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../process-engine-api-lifecycle-springboot/docs/spring-boot-bridge.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Spring Boot Lifecycle Bridge
   
 
     
@@ -1302,6 +1386,45 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#framework-neutral-registration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Framework-neutral registration
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#spring-boot-registration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Spring Boot registration
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Spring Boot registration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#spring-merged-annotation-compatibility" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Spring merged-annotation compatibility
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#method-parameter-resolution" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1346,6 +1469,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#custom-retries-and-backoffs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Custom Retries and Backoffs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#configuration" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1360,6 +1494,62 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="process-deployment.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Process Deployment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="idempotency.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Worker Idempotency
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -1711,7 +1901,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../process-engine-adapters-operaton/docs/testing-operaton-embedded.md" class="md-nav__link">
+      <a href="../../process-engine-adapters-operaton/docs/testing-operaton-embedded.html" class="md-nav__link">
         
   
   
@@ -1739,7 +1929,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../process-engine-adapters-operaton/docs/testing-operaton-remote.md" class="md-nav__link">
+      <a href="../../process-engine-adapters-operaton/docs/testing-operaton-remote.html" class="md-nav__link">
         
   
   
@@ -1905,8 +2095,41 @@
   <h1>Process Engine Worker</h1>
 
 <p>Process Engine Worker is an independent component built on top of Process Engine API in order to accelerate the development of agnostic workers
-for any process engine supported by Process Engine API in Spring Boot ecosystem. By doing so, it abstracts from specific worker clients and
+for any process engine supported by Process Engine API. Its core runs without Spring; the Spring Boot starter adds framework integration. It abstracts from specific worker clients and
 API and allows to build universal workers.</p>
+<h2 id="framework-neutral-registration">Framework-neutral registration<a class="headerlink" href="#framework-neutral-registration" title="Permanent link">#</a></h2>
+<p>Add the core artifact instead of the Spring Boot starter:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">&lt;dependency&gt;</span>
+<span class="w">  </span><span class="nt">&lt;groupId&gt;</span>dev.bpm-crafters.process-engine-worker<span class="nt">&lt;/groupId&gt;</span>
+<span class="w">  </span><span class="nt">&lt;artifactId&gt;</span>process-engine-worker-core<span class="nt">&lt;/artifactId&gt;</span>
+<span class="w">  </span><span class="nt">&lt;version&gt;</span>${process-engine-worker.version}<span class="nt">&lt;/version&gt;</span>
+<span class="nt">&lt;/dependency&gt;</span>
+</code></pre></div>
+<p>Provide Process Engine API subscription and completion clients and a variable converter. This Java example
+uses only core and Process Engine API types:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">dev.bpmcrafters.processengine.worker.ProcessEngineWorker</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.bpmcrafters.processengine.worker.Variable</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.bpmcrafters.processengine.worker.registrar.ProcessEngineWorkerRegistrar</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.bpmcrafters.processengine.worker.registrar.VariableConverter</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.bpmcrafters.processengineapi.task.ServiceTaskCompletionApi</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dev.bpmcrafters.processengineapi.task.TaskSubscriptionApi</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Map</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">PlainWorker</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nd">@ProcessEngineWorker</span><span class="p">(</span><span class="s">"greet"</span><span class="p">)</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Object</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">greet</span><span class="p">(</span><span class="nd">@Variable</span><span class="p">(</span><span class="s">"name"</span><span class="p">)</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">Map</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="s">"greeting"</span><span class="p">,</span><span class="w"> </span><span class="s">"Hello "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">name</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">register</span><span class="p">(</span><span class="n">TaskSubscriptionApi</span><span class="w"> </span><span class="n">subscriptions</span><span class="p">,</span>
+<span class="w">                              </span><span class="n">ServiceTaskCompletionApi</span><span class="w"> </span><span class="n">completion</span><span class="p">,</span>
+<span class="w">                              </span><span class="n">VariableConverter</span><span class="w"> </span><span class="n">converter</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">var</span><span class="w"> </span><span class="n">registrar</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ProcessEngineWorkerRegistrar</span><span class="p">(</span><span class="n">subscriptions</span><span class="p">,</span><span class="w"> </span><span class="n">completion</span><span class="p">,</span><span class="w"> </span><span class="n">converter</span><span class="p">);</span>
+<span class="w">    </span><span class="n">registrar</span><span class="p">.</span><span class="na">register</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">PlainWorker</span><span class="p">());</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<h2 id="spring-boot-registration">Spring Boot registration<a class="headerlink" href="#spring-boot-registration" title="Permanent link">#</a></h2>
 <p>First of all add the Process Engine Worker dependency to your projects classpath. In Maven add the following to your <code>pom.xml</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">&lt;dependency&gt;</span>
 <span class="w">  </span><span class="nt">&lt;groupId&gt;</span>dev.bpm-crafters.process-engine-worker<span class="nt">&lt;/groupId&gt;</span>
@@ -1975,6 +2198,19 @@ API and allows to build universal workers.</p>
 </tr>
 </tbody>
 </table>
+<h3 id="spring-merged-annotation-compatibility">Spring merged-annotation compatibility<a class="headerlink" href="#spring-merged-annotation-compatibility" title="Permanent link">#</a></h3>
+<p>The worker resolves <code>@ProcessEngineWorker</code>'s <code>topic</code> and <code>value</code> as aliases, and resolves
+<code>@Variable</code>'s <code>name</code> and <code>value</code> the same way. Existing worker declarations continue to work.</p>
+<p>Spring's merged-annotation readers now expose each attribute separately. For example, Java shorthand
+<code>@ProcessEngineWorker("orders")</code> and <code>@Variable("order")</code> set <code>value</code>. Reading <code>topic</code> or <code>name</code>
+through <code>AnnotatedElementUtils.findMergedAnnotation</code> returns <code>__unset</code> or <code>__unnamed</code>, respectively.
+Spring uses <code>@AliasFor</code> metadata to mirror those values, and the worker annotations now live in the
+framework-neutral core.</p>
+<p>To read the effective names, use the worker reflection helpers. In Kotlin, import <code>getTopic</code> and
+<code>extractVariableName</code> from <code>dev.bpmcrafters.processengine.worker.registrar</code> and call
+<code>method.getTopic()</code> and <code>parameter.extractVariableName()</code>. In Java, the Spring starter exposes
+<code>ReflectionUtilsKt.getTopic(method)</code> and <code>ReflectionUtilsKt.extractVariableName(parameter)</code> in the
+same package.</p>
 <h2 id="method-parameter-resolution">Method parameter resolution<a class="headerlink" href="#method-parameter-resolution" title="Permanent link">#</a></h2>
 <p>Parameter resolution of the method annotated with <code>ProcessEngineWorker</code> is based on a set of strategies
 registered by the <code>ParameterResolver</code> bean. Currently, the following parameters are resolved:</p>
@@ -2026,6 +2262,10 @@ is a checked exception, in order to comply with Spring behavior of not rolling b
 If the annotation <code>@org.springframework.transaction.annotation.Transactional</code> with propagation <code>REQUIRES</code>, <code>REQUIRES_NEW</code>, <code>SUPPORTS</code> and <code>MANDATORY</code>
 is used, the library will execute the worker method and the completion of the external task via API in the same transaction. This will lead to
 a transaction rollback, if the external task can't be completed (e.g. due to a network error).</p>
+<h2 id="custom-retries-and-backoffs">Custom Retries and Backoffs<a class="headerlink" href="#custom-retries-and-backoffs" title="Permanent link">#</a></h2>
+<p>In your code you can throw a <code>dev.bpmcrafters.processengine.worker.FailJobException</code> to manually manage retries and backoffs
+or you can configure <code>dev.bpm-crafters.process-api.worker.backoff-exceptions</code> to automatically back off for a specific duration
+and not decrement the retry counter.</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">#</a></h2>
 <p>You can configure the Process Engine Worker by adding the following properties to your <code>application.properties</code> or <code>application.yml</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">dev</span><span class="p">:</span>
@@ -2035,6 +2275,8 @@ a transaction rollback, if the external task can't be completed (e.g. due to a n
 <span class="w">        </span><span class="nt">registerProcessWorkers</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w"> </span><span class="c1"># Enable or disable automatic worker registration</span>
 <span class="w">        </span><span class="nt">completeTasksBeforeCommit</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span><span class="w"> </span><span class="c1"># Determines whether tasks are completed before transaction commit</span>
 <span class="w">        </span><span class="nt">tenantId</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">my-tenant</span><span class="w"> </span><span class="c1"># Specify the tenant ID for all workers, can be overridden by the value in the `@ProcessEngineWorker` annotation</span>
+<span class="w">        </span><span class="nt">backoff-exceptions</span><span class="p">:</span>
+<span class="w">          </span><span class="s">"[java.net.ConnectException]"</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PT10S</span><span class="w"> </span><span class="c1"># Enables retries for specific exceptions. This can be used to prevent incidents, e.g. when a service is not reachable.</span>
 </code></pre></div>
 
 
@@ -2056,7 +2298,7 @@ a transaction rollback, if the external task can't be completed (e.g. due to a n
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 11, 2026 21:43:49 UTC">November 11, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 30, 2026 14:12:08 UTC">November 30, 2026</span>
   </span>
 
     

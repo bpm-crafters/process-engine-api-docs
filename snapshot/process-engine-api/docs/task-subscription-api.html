@@ -18,14 +18,14 @@
         <link rel="prev" href="signal-api.html">
       
       
-        <link rel="next" href="service-task-completion-api.html">
+        <link rel="next" href="restrictions-and-metadata.html">
       
       
         
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -1172,10 +1172,66 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#task-execution-observers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task execution observers
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Task execution observers">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#supporting-observers-in-an-adapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Supporting observers in an adapter
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="restrictions-and-metadata.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Restrictions and Metadata
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -1272,6 +1328,62 @@
   
   
     <li class="md-nav__item">
+      <a href="lifecycle.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Process Application Lifecycle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../process-engine-api-lifecycle-springboot/docs/spring-boot-bridge.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Spring Boot Lifecycle Bridge
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../process-engine-api-testing/docs/testing-api.html" class="md-nav__link">
         
   
@@ -1308,6 +1420,62 @@
     
   
     Process Engine Worker
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../process-engine-worker/docs/process-deployment.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Process Deployment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../process-engine-worker/docs/idempotency.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Worker Idempotency
   
 
     
@@ -1667,7 +1835,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../process-engine-adapters-operaton/docs/testing-operaton-embedded.md" class="md-nav__link">
+      <a href="../../process-engine-adapters-operaton/docs/testing-operaton-embedded.html" class="md-nav__link">
         
   
   
@@ -1695,7 +1863,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../process-engine-adapters-operaton/docs/testing-operaton-remote.md" class="md-nav__link">
+      <a href="../../process-engine-adapters-operaton/docs/testing-operaton-remote.html" class="md-nav__link">
         
   
   
@@ -1862,6 +2030,8 @@
 
 <p>The Task Subscription API allows you to subscribe to different tasks. The process-engine-api adapter implementation
 then takes care of the delivery of the tasks matching the intended subscription.</p>
+<p>See <a href="restrictions-and-metadata.html">Restrictions and metadata</a> for the portable task-subscription restrictions and
+the metadata keys an adapter can return with a task.</p>
 <h2 id="delivery-semantics">Delivery semantics<a class="headerlink" href="#delivery-semantics" title="Permanent link">#</a></h2>
 <p>A task subscription delivers the tasks that are available in the process engine and match the subscription.
 When you create a new subscription, the adapter delivers already active matching tasks and then continues to deliver
@@ -1903,6 +2073,99 @@ or updated date from <code>TaskInformation.meta</code>, and skip deliveries that
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span><span class="w"> </span>
 </code></pre></div>
+<h2 id="task-execution-observers">Task execution observers<a class="headerlink" href="#task-execution-observers" title="Permanent link">#</a></h2>
+<p>A <code>TaskExecutionObserver</code> watches the lifecycle of delivered tasks, e.g. for an audit log, a tracing span or MDC values.
+It covers external service tasks and user tasks, independent of the engine and of the telemetry tool.
+Once the adapter supports observers (see below), this includes annotation-based workers and handlers registered via <code>subscribeForTask</code> alike.</p>
+<p>Every callback names the <code>TaskType</code>, so one observer can handle both types or filter:</p>
+<table>
+<thead>
+<tr>
+<th>Callback</th>
+<th>When</th>
+<th>Thread</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>onStart(task, taskType)</code></td>
+<td>right before the task handler is invoked; its cleanup runs after the handler returned or threw</td>
+<td>delivering thread</td>
+</tr>
+<tr>
+<td><code>onOutcome(taskId, taskType, outcome)</code></td>
+<td>on a call to <code>ServiceTaskCompletionApi</code> or <code>UserTaskCompletionApi</code>, or when an exception escapes the handler</td>
+<td>calling thread</td>
+</tr>
+<tr>
+<td><code>onTermination(task, taskType)</code></td>
+<td>when the adapter reports that a delivered task is gone, e.g. completed, cancelled or deleted</td>
+<td>completing thread or adapter's thread</td>
+</tr>
+</tbody>
+</table>
+<p>For user tasks, the handler only receives the task, e.g. for a task list, and the user completes it later.
+Their outcomes are therefore reported on another thread than <code>onStart</code>, and only as <code>Completed</code>, <code>BpmnError</code> or <code>Thrown</code>.
+<code>onStart</code> may be called several times for the same task, e.g. when a user task is assigned or updated.
+Adapters may name the reason in <code>task.meta[TaskInformation.REASON]</code>: <code>create</code>, <code>assign</code> or <code>update</code> for <code>onStart</code>, <code>complete</code> or <code>delete</code> for <code>onTermination</code>.
+<code>onStart</code> sees the reason the adapter delivered, because it runs before any handler: an update that <code>UserTaskSupport</code> passes to its handlers as <code>assign</code> reaches the observer with the adapter's reason, e.g. <code>update</code>.
+An adapter may report <code>onTermination</code> right after a completion, so a completed task may report both <code>onOutcome</code> and <code>onTermination</code>.
+When and whether <code>onTermination</code> is called depends on the adapter and the engine; it may also come without a preceding <code>onStart</code>.
+The KDoc of <code>TaskExecutionObserver</code> describes the full contract.</p>
+<p>The example opens a span and MDC values for each external service task and marks the span as failed.
+It relies on <code>Span.current()</code>, so it only marks the span if the handler completes the task on the delivering thread before it returns, as <code>process-engine-worker</code> does.</p>
+<div class="highlight"><pre><span></span><code><span class="nd">@Component</span>
+<span class="kd">class</span><span class="w"> </span><span class="nc">TracingTaskExecutionObserver</span><span class="p">(</span><span class="kd">private</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">tracer</span><span class="p">:</span><span class="w"> </span><span class="n">Tracer</span><span class="p">)</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">TaskExecutionObserver</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">  </span><span class="kd">override</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">onStart</span><span class="p">(</span><span class="n">task</span><span class="p">:</span><span class="w"> </span><span class="n">TaskInformation</span><span class="p">,</span><span class="w"> </span><span class="n">taskType</span><span class="p">:</span><span class="w"> </span><span class="n">TaskType</span><span class="p">):</span><span class="w"> </span><span class="n">TaskExecutionCleanup</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">taskType</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">TaskType</span><span class="p">.</span><span class="na">EXTERNAL</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">TaskExecutionCleanup</span><span class="p">.</span><span class="na">NONE</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">activityId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">task</span><span class="p">.</span><span class="na">meta</span><span class="o">[</span><span class="n">CommonRestrictions</span><span class="p">.</span><span class="na">ACTIVITY_ID</span><span class="o">]</span><span class="w"> </span><span class="o">?:</span><span class="w"> </span><span class="s">"unknown-activity"</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">span</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tracer</span><span class="p">.</span><span class="na">spanBuilder</span><span class="p">(</span><span class="s">"</span><span class="si">$</span><span class="n">activityId</span><span class="s"> process"</span><span class="p">).</span><span class="na">setNoParent</span><span class="p">().</span><span class="na">setSpanKind</span><span class="p">(</span><span class="n">SpanKind</span><span class="p">.</span><span class="na">CONSUMER</span><span class="p">).</span><span class="na">startSpan</span><span class="p">()</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">scope</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">span</span><span class="p">.</span><span class="na">makeCurrent</span><span class="p">()</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">mdc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MDC</span><span class="p">.</span><span class="na">putCloseable</span><span class="p">(</span><span class="s">"activityId"</span><span class="p">,</span><span class="w"> </span><span class="n">activityId</span><span class="p">)</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">TaskExecutionCleanup</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">mdc</span><span class="p">.</span><span class="na">close</span><span class="p">()</span>
+<span class="w">      </span><span class="n">scope</span><span class="p">.</span><span class="na">close</span><span class="p">()</span>
+<span class="w">      </span><span class="n">span</span><span class="p">.</span><span class="na">end</span><span class="p">()</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">override</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">onOutcome</span><span class="p">(</span><span class="n">taskId</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">,</span><span class="w"> </span><span class="n">taskType</span><span class="p">:</span><span class="w"> </span><span class="n">TaskType</span><span class="p">,</span><span class="w"> </span><span class="n">outcome</span><span class="p">:</span><span class="w"> </span><span class="n">TaskExecutionOutcome</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">taskType</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">TaskType</span><span class="p">.</span><span class="na">EXTERNAL</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">when</span><span class="w"> </span><span class="p">(</span><span class="n">outcome</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">is</span><span class="w"> </span><span class="n">TaskExecutionOutcome</span><span class="p">.</span><span class="na">BpmnError</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">Span</span><span class="p">.</span><span class="na">current</span><span class="p">().</span><span class="na">setStatus</span><span class="p">(</span><span class="n">StatusCode</span><span class="p">.</span><span class="na">ERROR</span><span class="p">,</span><span class="w"> </span><span class="n">outcome</span><span class="p">.</span><span class="na">errorCode</span><span class="p">)</span>
+<span class="w">      </span><span class="k">is</span><span class="w"> </span><span class="n">TaskExecutionOutcome</span><span class="p">.</span><span class="na">Failed</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">Span</span><span class="p">.</span><span class="na">current</span><span class="p">().</span><span class="na">setStatus</span><span class="p">(</span><span class="n">StatusCode</span><span class="p">.</span><span class="na">ERROR</span><span class="p">,</span><span class="w"> </span><span class="n">outcome</span><span class="p">.</span><span class="na">reason</span><span class="p">)</span>
+<span class="w">      </span><span class="k">is</span><span class="w"> </span><span class="n">TaskExecutionOutcome</span><span class="p">.</span><span class="na">Thrown</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">Span</span><span class="p">.</span><span class="na">current</span><span class="p">().</span><span class="na">recordException</span><span class="p">(</span><span class="n">outcome</span><span class="p">.</span><span class="na">cause</span><span class="p">).</span><span class="na">setStatus</span><span class="p">(</span><span class="n">StatusCode</span><span class="p">.</span><span class="na">ERROR</span><span class="p">)</span>
+<span class="w">      </span><span class="n">TaskExecutionOutcome</span><span class="p">.</span><span class="na">Completed</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="kt">Unit</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>An audit observer for user tasks only overrides what it needs:</p>
+<div class="highlight"><pre><span></span><code><span class="nd">@Component</span>
+<span class="kd">class</span><span class="w"> </span><span class="nc">UserTaskAuditObserver</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">TaskExecutionObserver</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">  </span><span class="kd">override</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">onOutcome</span><span class="p">(</span><span class="n">taskId</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">,</span><span class="w"> </span><span class="n">taskType</span><span class="p">:</span><span class="w"> </span><span class="n">TaskType</span><span class="p">,</span><span class="w"> </span><span class="n">outcome</span><span class="p">:</span><span class="w"> </span><span class="n">TaskExecutionOutcome</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">taskType</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">TaskType</span><span class="p">.</span><span class="na">USER</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">logger</span><span class="p">.</span><span class="na">info</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s">"User task </span><span class="si">$</span><span class="n">taskId</span><span class="s"> ended with </span><span class="si">$</span><span class="n">outcome</span><span class="s">"</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">override</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">onTermination</span><span class="p">(</span><span class="n">task</span><span class="p">:</span><span class="w"> </span><span class="n">TaskInformation</span><span class="p">,</span><span class="w"> </span><span class="n">taskType</span><span class="p">:</span><span class="w"> </span><span class="n">TaskType</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">taskType</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">TaskType</span><span class="p">.</span><span class="na">USER</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">logger</span><span class="p">.</span><span class="na">info</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s">"User task </span><span class="si">${</span><span class="n">task</span><span class="p">.</span><span class="na">taskId</span><span class="si">}</span><span class="s"> is gone"</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<h3 id="supporting-observers-in-an-adapter">Supporting observers in an adapter<a class="headerlink" href="#supporting-observers-in-an-adapter" title="Permanent link">#</a></h3>
+<p>An adapter passes the observers in notification order to <code>AbstractTaskSubscriptionApiImpl</code>, which observes the task handler and the termination handler of every subscription.
+It also wraps its <code>ServiceTaskCompletionApi</code> in an <code>ObservedServiceTaskCompletionApi</code> and its <code>UserTaskCompletionApi</code> in an <code>ObservedUserTaskCompletionApi</code> with the same observers, and registers only the wrapped instances, so workers, manual handlers and task lists report their outcomes through them.
+Without observers, the adapter keeps its plain completion APIs and nothing changes.</p>
 
 
 
@@ -1923,7 +2186,7 @@ or updated date from <code>TaskInformation.meta</code>, and skip deliveries that
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 11, 2026 21:43:49 UTC">November 11, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 30, 2026 14:12:08 UTC">November 30, 2026</span>
   </span>
 
     

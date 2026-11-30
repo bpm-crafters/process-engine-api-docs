@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -1129,6 +1129,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../process-engine-api/docs/restrictions-and-metadata.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Restrictions and Metadata
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../process-engine-api/docs/service-task-completion-api.html" class="md-nav__link">
         
   
@@ -1213,6 +1241,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../../process-engine-api/docs/lifecycle.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Process Application Lifecycle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../process-engine-api-lifecycle-springboot/docs/spring-boot-bridge.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Spring Boot Lifecycle Bridge
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../process-engine-api-testing/docs/testing-api.html" class="md-nav__link">
         
   
@@ -1249,6 +1333,62 @@
     
   
     Process Engine Worker
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../process-engine-worker/docs/process-deployment.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Process Deployment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../process-engine-worker/docs/idempotency.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Worker Idempotency
   
 
     
@@ -1543,6 +1683,17 @@
   
     <nav class="md-nav" aria-label="Configuration">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#lifecycle-managed-delivery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lifecycle-managed delivery
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#classpath-options" class="md-nav__link">
@@ -1899,7 +2050,7 @@
   
   
     <li class="md-nav__item">
-      <a href="testing-operaton-embedded.md" class="md-nav__link">
+      <a href="testing-operaton-embedded.html" class="md-nav__link">
         
   
   
@@ -1927,7 +2078,7 @@
   
   
     <li class="md-nav__item">
-      <a href="testing-operaton-remote.md" class="md-nav__link">
+      <a href="testing-operaton-remote.html" class="md-nav__link">
         
   
   
@@ -2093,6 +2244,11 @@
 <h1 id="decisions-and-supported-features">Decisions and supported features<a class="headerlink" href="#decisions-and-supported-features" title="Permanent link">#</a></h1>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">#</a></h2>
 <p>All remote adapter properties use the prefix <code>dev.bpm-crafters.process-api.adapter.operaton-remote</code>.</p>
+<h3 id="lifecycle-managed-delivery">Lifecycle-managed delivery<a class="headerlink" href="#lifecycle-managed-delivery" title="Permanent link">#</a></h3>
+<p>The remote starter registers task subscriptions before entering <code>RUNNING</code>. Initial pulls then run on entry to
+<code>RUNNING</code>; recurring scheduled delivery starts in the same phase and is cancelled at <code>STOPPING</code>. Initial pulls run
+synchronously by default, so the lifecycle does not report <code>RUNNING</code> until enabled initial pulls have returned. Set
+<code>execute-initial-pull-async</code> to run an initial pull on its task worker executor instead.</p>
 <p>The remote starter expects a REST client library for Operaton's Camunda-7-compatible REST API on the classpath. The
 official Operaton external task client is optional and only needed when service tasks use subscribed delivery.</p>
 <h3 id="classpath-options">Classpath options<a class="headerlink" href="#classpath-options" title="Permanent link">#</a></h3>
@@ -2234,18 +2390,20 @@ starter.</p>
 <tbody>
 <tr>
 <td><code>remote_scheduled</code></td>
-<td>Polls user tasks over REST and enables user-task completion/modification beans.</td>
+<td>Polls user tasks over REST.</td>
 </tr>
 <tr>
 <td><code>custom</code></td>
-<td>Disables the built-in recurring delivery. Provide your own delivery and matching user-task beans if needed.</td>
+<td>Disables the built-in recurring delivery; the application supplies delivery itself.</td>
 </tr>
 <tr>
 <td><code>disabled</code></td>
-<td>Disables user-task delivery and configures a no-op user-task completion API.</td>
+<td>Disables adapter-managed user-task delivery.</td>
 </tr>
 </tbody>
 </table>
+<p>User-task completion and modification are command-side REST APIs. They are available for every user-task delivery
+strategy, including <code>custom</code> and <code>disabled</code>; the delivery strategy controls only adapter-managed delivery.</p>
 <h4 id="service-tasks">Service tasks<a class="headerlink" href="#service-tasks" title="Permanent link">#</a></h4>
 <table>
 <thead>
@@ -2319,12 +2477,22 @@ starter.</p>
 <tr>
 <td><code>schedule-delivery-fixed-rate-in-seconds</code></td>
 <td><code>13</code></td>
-<td>Polling interval for <code>remote_scheduled</code>.</td>
+<td>Deprecated, use <code>schedule-delivery-fixed-rate</code>. Polling interval for <code>remote_scheduled</code>.</td>
+</tr>
+<tr>
+<td><code>schedule-delivery-fixed-rate</code></td>
+<td>not set</td>
+<td>Polling delay for <code>remote_scheduled</code> as a <code>Duration</code>, e.g. <code>200ms</code>. Takes precedence over <code>schedule-delivery-fixed-rate-in-seconds</code>. Must be at least <code>1ms</code>. A value without unit is read as milliseconds. The delay starts after the previous pull finished. Handlers run asynchronously on the worker pool and are not awaited. Every pull also runs the cleanup query for locked tasks, so short intervals add engine load and more HTTP calls.</td>
 </tr>
 <tr>
 <td><code>execute-initial-pull-on-startup</code></td>
 <td><code>true</code> in property binding</td>
-<td>Enable one startup pull before the recurring scheduler or subscriber takes over. Set it explicitly when you want startup delivery.</td>
+<td>Enable one initial pull while the process application enters the <code>RUNNING</code> lifecycle phase, before the recurring scheduler or subscriber takes over. Set it explicitly when you want startup delivery.</td>
+</tr>
+<tr>
+<td><code>execute-initial-pull-async</code></td>
+<td><code>false</code></td>
+<td>Execute the initial pull on the service-task worker executor instead of waiting for it while entering <code>RUNNING</code>.</td>
 </tr>
 <tr>
 <td><code>deserialize-on-server</code></td>
@@ -2361,12 +2529,22 @@ starter.</p>
 <tr>
 <td><code>schedule-delivery-fixed-rate-in-seconds</code></td>
 <td><code>5</code></td>
-<td>Polling interval for <code>remote_scheduled</code>.</td>
+<td>Deprecated, use <code>schedule-delivery-fixed-rate</code>. Polling interval for <code>remote_scheduled</code>.</td>
+</tr>
+<tr>
+<td><code>schedule-delivery-fixed-rate</code></td>
+<td>not set</td>
+<td>Polling delay for <code>remote_scheduled</code> as a <code>Duration</code>, e.g. <code>200ms</code>. Takes precedence over <code>schedule-delivery-fixed-rate-in-seconds</code>. Must be at least <code>1ms</code>. A value without unit is read as milliseconds. The delay starts after the previous pull finished, including its handlers. Every pull sends REST calls to the engine, so short intervals add engine load and HTTP traffic.</td>
 </tr>
 <tr>
 <td><code>execute-initial-pull-on-startup</code></td>
 <td><code>true</code> in property binding</td>
-<td>Enable one startup pull before the recurring scheduler takes over. Set it explicitly when you want startup delivery.</td>
+<td>Enable one initial pull while the process application enters the <code>RUNNING</code> lifecycle phase, before the recurring scheduler takes over. Set it explicitly when you want startup delivery.</td>
+</tr>
+<tr>
+<td><code>execute-initial-pull-async</code></td>
+<td><code>false</code></td>
+<td>Execute the initial pull on the user-task worker executor instead of waiting for it while entering <code>RUNNING</code>.</td>
 </tr>
 <tr>
 <td><code>deserialize-on-server</code></td>
@@ -2384,7 +2562,7 @@ starter.</p>
 <span class="w">          </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="w">          </span><span class="nt">service-tasks</span><span class="p">:</span>
 <span class="w">            </span><span class="nt">delivery-strategy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">remote_scheduled</span>
-<span class="w">            </span><span class="nt">schedule-delivery-fixed-rate-in-seconds</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5</span>
+<span class="w">            </span><span class="nt">schedule-delivery-fixed-rate</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5s</span>
 <span class="w">            </span><span class="nt">worker-id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">remote-worker</span>
 <span class="w">            </span><span class="nt">lock-time-in-seconds</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span>
 <span class="w">            </span><span class="nt">deserialize-on-server</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
@@ -2392,9 +2570,10 @@ starter.</p>
 <span class="w">            </span><span class="nt">worker-thread-pool-size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
 <span class="w">            </span><span class="nt">max-task-count</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
 <span class="w">            </span><span class="nt">execute-initial-pull-on-startup</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">            </span><span class="nt">execute-initial-pull-async</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 <span class="w">          </span><span class="nt">user-tasks</span><span class="p">:</span>
 <span class="w">            </span><span class="nt">delivery-strategy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">remote_scheduled</span>
-<span class="w">            </span><span class="nt">schedule-delivery-fixed-rate-in-seconds</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5</span>
+<span class="w">            </span><span class="nt">schedule-delivery-fixed-rate</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5s</span>
 <span class="w">            </span><span class="nt">execute-initial-pull-on-startup</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 <span class="w">            </span><span class="nt">deserialize-on-server</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 
@@ -2545,6 +2724,12 @@ the real type, you want to access if reading the field. For this purpose, <code>
 <td>approve_user_task</td>
 </tr>
 <tr>
+<td>activityInstanceId</td>
+<td>String</td>
+<td>Id of the activity instance of the service task</td>
+<td>approve_user_task:a1b2c3d4</td>
+</tr>
+<tr>
 <td>processDefinitionId</td>
 <td>String</td>
 <td>Id of process definition (given at deployment time)</td>
@@ -2596,7 +2781,7 @@ the real type, you want to access if reading the field. For this purpose, <code>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 11, 2026 21:43:49 UTC">November 11, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 30, 2026 14:12:08 UTC">November 30, 2026</span>
   </span>
 
     
