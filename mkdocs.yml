@@ -66,6 +66,9 @@ theme:
 
 extra_css: [stylesheets/extra.css]
 
+hooks:
+  - hooks/lifecycle_links.py
+
 extra:
   social:
     - icon: fontawesome/brands/github
@@ -93,6 +96,9 @@ plugins:
         - name: process-engine-api
           import_url: https://github.com/bpm-crafters/process-engine-api?edit_uri=/blob/develop/&branch=develop
           imports: [ docs/**/*.md, docs/assets/img/* ]
+        - name: process-engine-api-lifecycle-springboot
+          import_url: https://github.com/bpm-crafters/process-engine-api-lifecycle-springboot?edit_uri=/blob/develop/&branch=develop
+          imports: [ docs/spring-boot-bridge.md ]
         - name: process-engine-worker
           import_url: https://github.com/bpm-crafters/process-engine-worker?edit_uri=/blob/develop/&branch=develop
           imports: [ docs/**/*.md ]
@@ -136,11 +142,16 @@ nav:
     - Correlation API: process-engine-api/docs/correlation-api.md
     - Signal API: process-engine-api/docs/signal-api.md
     - Task Subscription API: process-engine-api/docs/task-subscription-api.md
+    - Restrictions and Metadata: process-engine-api/docs/restrictions-and-metadata.md
     - Service Task Completion API: process-engine-api/docs/service-task-completion-api.md
     - User Task Completion API: process-engine-api/docs/user-task-completion-api.md
     - User Task Support: process-engine-api/docs/user-task-support.md
+    - Process Application Lifecycle: process-engine-api/docs/lifecycle.md
+    - Spring Boot Lifecycle Bridge: process-engine-api-lifecycle-springboot/docs/spring-boot-bridge.md
     - Process Testing API: process-engine-api-testing/docs/testing-api.md
     - Process Engine Worker: process-engine-worker/docs/process-engine-worker.md
+    - Process Deployment: process-engine-worker/docs/process-deployment.md
+    - Worker Idempotency: process-engine-worker/docs/idempotency.md
   - Adapters:
     - Camunda 7 Embedded: process-engine-adapters-camunda-7/docs/reference-c7-embedded.md
     - Camunda 7 Remote: process-engine-adapters-camunda-7/docs/reference-c7-remote.md

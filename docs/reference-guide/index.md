@@ -48,6 +48,16 @@ we provide a special API to complete tasks.
 The [User Task Completion API](../process-engine-api/docs/user-task-completion-api.md) provides functionality to deal with user tasks. Since the Task Subscription API allows asynchronous processing,
 we provide a special API to complete tasks. 
 
+### Restrictions and metadata
+
+See [Restrictions and metadata](../process-engine-api/docs/restrictions-and-metadata.md) for the portable keys used to configure API operations and
+read information returned by an adapter.
+
+### Process application lifecycle
+
+The [process application lifecycle](../process-engine-api/docs/lifecycle.md) coordinates startup, task subscription registration, and shutdown.
+The [Spring Boot lifecycle bridge](../process-engine-api-lifecycle-springboot/docs/spring-boot-bridge.md) explains how those phases run in a Spring Boot application.
+
 ## Other Helpful Components
 
 ### User Task Support
@@ -58,7 +68,8 @@ User Task Support component.
 
 ## Process Engine Worker
 
-[Process Engine Worker](../process-engine-worker/docs/process-engine-worker.md) is a small convenience component for fast annotation-based implementation of external task workers registered via Process Engine API. Currently,
-only a version for Spring Boot exists. Check how to use in.
+[Process Engine Worker](../process-engine-worker/docs/process-engine-worker.md) registers annotated external task workers through the Process Engine API.
+The [deployment guide](../process-engine-worker/docs/process-deployment.md) explains how to deploy BPMN and DMN resources at startup, and the
+[idempotency guide](../process-engine-worker/docs/idempotency.md) covers handling repeated task delivery.
 
 
