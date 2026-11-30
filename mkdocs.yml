@@ -66,9 +66,6 @@ theme:
 
 extra_css: [stylesheets/extra.css]
 
-hooks:
-  - hooks/lifecycle_links.py
-
 extra:
   social:
     - icon: fontawesome/brands/github
