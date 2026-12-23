@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -53,7 +53,7 @@
     
       <link rel="stylesheet" href="../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2002,6 +2002,16 @@ client, so base URL, authentication and interceptors stay consistent.</p>
 <li><code>custom</code> service-task delivery provides neither delivery nor a <code>ServiceTaskCompletionApi</code>: the custom integration
   owns both, including the matching lock and worker context.</li>
 </ul>
+<p>If CIB Seven confirms that a service task disappeared before a completion, BPMN error, or failure command reached it,
+the command future fails with the adapter's <code>ExternalTaskNotFoundException</code>. Both remote delivery strategies log
+the rejected command once at <code>DEBUG</code>, even if the handler ignores the future, and end the local delivery with reason
+<code>DELETE</code>. If the exception propagates out of the handler, the adapter skips a follow-up failure command. Other HTTP
+404 responses follow normal failure handling.</p>
+<p>When a failure command omits the retry count, the default <code>LinearMemoryFailureRetrySupplier</code> counts the retries of the
+task in memory, starting from the configured <code>retries</code>. If the command omits the backoff, the configured retry timeout
+still applies. The supplier releases a task's retry state once the task is completed, fails for the last time or no
+longer exists, and evicts the least recently used retry state above 10,000 tracked tasks per adapter instance. If an
+evicted task is retried again, its count starts from the configured retries.</p>
 <h2 id="task-client-operations">Task client operations<a class="headerlink" href="#task-client-operations" title="Permanent link">#</a></h2>
 <p>In CIB Seven's REST API the task identity-link and (local) variable operations live on their own OpenAPI
 tags, so the generated client splits them into dedicated clients (<code>TaskApiClient</code>,
@@ -2027,7 +2037,7 @@ uses each of them accordingly.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 30, 2026 14:12:08 UTC">November 30, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 23, 2026 18:13:47 UTC">December 23, 2026</span>
   </span>
 
     

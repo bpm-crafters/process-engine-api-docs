@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -57,7 +57,7 @@
     
       <link rel="stylesheet" href="../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1739,6 +1739,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#deployment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        deployment.*
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2567,6 +2578,34 @@ from the configured initial retry count.</p>
 </tr>
 </tbody>
 </table>
+<h4 id="deployment"><code>deployment.*</code><a class="headerlink" href="#deployment" title="Permanent link">#</a></h4>
+<p>Settings for bundles deployed through <code>DeploymentApi</code>. The engine always filters duplicates: a bundle without changes creates no deployment. It compares each resource with the latest resource of the same name in the deployments with the same deployment name and source.</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>deploy-only-on-change</code></td>
+<td><code>false</code></td>
+<td>If <code>true</code>, only the changed resources of a bundle get a new version. If <code>false</code>, one changed resource redeploys the whole bundle.</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td><code>ProcessEngineApiRemote</code></td>
+<td>Deployment name. Give each service sharing an engine its own name, so their resources do not filter against each other.</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>not set</td>
+<td>Deployment source, a second scope for duplicate filtering.</td>
+</tr>
+</tbody>
+</table>
 <h3 id="example-with-explicit-scheduling-settings">Example with explicit scheduling settings<a class="headerlink" href="#example-with-explicit-scheduling-settings" title="Permanent link">#</a></h3>
 <div class="highlight"><pre><span></span><code><span class="nt">dev</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">bpm-crafters</span><span class="p">:</span>
@@ -2795,7 +2834,7 @@ the real type, you want to access if reading the field. For this purpose, <code>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 30, 2026 14:12:08 UTC">November 30, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 23, 2026 18:13:47 UTC">December 23, 2026</span>
   </span>
 
     

@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -57,7 +57,7 @@
     
       <link rel="stylesheet" href="../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2129,6 +2129,11 @@ uses only core and Process Engine API types:</p>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span>
 </code></pre></div>
+<p>To register an explicit worker during application startup, add its participant to the Process Engine API lifecycle before the application starts:</p>
+<div class="highlight"><pre><span></span><code><span class="n">lifecycle</span><span class="p">.</span><span class="na">register</span><span class="p">(</span><span class="n">ProcessEngineWorkerRegistrar</span><span class="p">.</span><span class="na">registrationParticipant</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">PlainWorker</span><span class="p">(),</span><span class="w"> </span><span class="n">completion</span><span class="p">,</span><span class="w"> </span><span class="n">converter</span><span class="p">));</span>
+</code></pre></div>
+<p>The participant creates the registrar at <code>SUBSCRIPTION_REGISTRATION</code>, when the lifecycle provides the subscription API.
+The application or its adapter drives the lifecycle.</p>
 <h2 id="spring-boot-registration">Spring Boot registration<a class="headerlink" href="#spring-boot-registration" title="Permanent link">#</a></h2>
 <p>First of all add the Process Engine Worker dependency to your projects classpath. In Maven add the following to your <code>pom.xml</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">&lt;dependency&gt;</span>
@@ -2137,6 +2142,17 @@ uses only core and Process Engine API types:</p>
 <span class="w">  </span><span class="nt">&lt;version&gt;</span>${process-engine-worker.version}<span class="nt">&lt;/version&gt;</span>
 <span class="nt">&lt;/dependency&gt;</span>
 </code></pre></div>
+<p>The application supplies Spring Boot, Spring Web or another source of a configured Jackson mapper, and
+Spring's transaction module (<code>spring-tx</code>, also included by common data starters). Use the application's
+Spring Boot BOM to align these dependencies. The worker uses the application's Jackson 3 mapper when
+present and falls back to its Jackson 2 mapper. A custom <code>VariableConverter</code> can be supplied instead.</p>
+<p>The starter includes the Process Engine API Spring Boot lifecycle bridge. It discovers annotated methods on
+initialized Spring beans and registers them synchronously at <code>SUBSCRIPTION_REGISTRATION</code>. Lifecycle-aware
+adapters start their initial pull and normal task delivery after this phase. Lazy workers initialized later register
+as runtime subscriptions.</p>
+<p>With the Camunda 7 Remote adapter 2026.11.2, use the <code>remote_scheduled</code> service task delivery strategy.
+The <code>remote_subscribed</code> strategy in that release opens its client subscriptions during bean initialization,
+before annotated workers register.</p>
 <p>Now create a simple Spring component and annotate a method with a special annotation <code>@ProcessEngineWorker</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="nd">@Component</span>
 <span class="nd">@RequiredArgsConstructor</span>
@@ -2258,10 +2274,25 @@ will be completed without empty payload. This functionality is provided by the <
 <p>If you want to throw a BPMN error, please throw an instance of a <code>BPMNErrorOccured</code> exception from the method body. The exception
 is a checked exception, in order to comply with Spring behavior of not rolling back transaction on checked exceptions.</p>
 <h2 id="transactional-support">Transactional support<a class="headerlink" href="#transactional-support" title="Permanent link">#</a></h2>
-<p>The worker method can be marked transactional by adding Spring or Jakarta EE transactional annotations to the method or to the worker class.
-If the annotation <code>@org.springframework.transaction.annotation.Transactional</code> with propagation <code>REQUIRES</code>, <code>REQUIRES_NEW</code>, <code>SUPPORTS</code> and <code>MANDATORY</code>
-is used, the library will execute the worker method and the completion of the external task via API in the same transaction. This will lead to
-a transaction rollback, if the external task can't be completed (e.g. due to a network error).</p>
+<p>You can make a worker method transactional with a Spring or Jakarta EE <code>@Transactional</code> annotation on the method or the worker class.
+The library recognizes the propagations <code>REQUIRED</code>, <code>REQUIRES_NEW</code>, <code>SUPPORTS</code> and <code>MANDATORY</code>.</p>
+<p>By default, the library completes the task only after the transaction has committed.
+If the completion then fails, your changes are already saved.
+The engine delivers the task again, and the worker runs a second time.</p>
+<p>To complete the task inside the transaction, set <code>completion = BEFORE_COMMIT</code> on <code>@ProcessEngineWorker</code>, or <code>completeTasksBeforeCommit: true</code> for all workers.
+A failed completion then rolls back your changes.</p>
+<p>This only works with an embedded engine, and only if:</p>
+<ul>
+<li>the engine uses the same transaction manager and data source as your application, and</li>
+<li>the adapter runs engine commands on the worker's thread. Its default executor uses <code>ForkJoinPool.commonPool()</code>. Replace it with this bean:</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="nn">dev.bpmcrafters.processengineapi.adapter.c7.embedded.shared.EngineCommandExecutor</span>
+
+<span class="nd">@Bean</span>
+<span class="kd">fun</span><span class="w"> </span><span class="nf">engineCommandExecutor</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">EngineCommandExecutor</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nb">it</span><span class="p">.</span><span class="na">run</span><span class="p">()</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>With a remote engine or Camunda 8, the completion can never be part of your transaction.
+Keep the default and use the <a href="idempotency.html">idempotency registry</a>, so that a second delivery does not run the worker again.</p>
 <h2 id="custom-retries-and-backoffs">Custom Retries and Backoffs<a class="headerlink" href="#custom-retries-and-backoffs" title="Permanent link">#</a></h2>
 <p>In your code you can throw a <code>dev.bpmcrafters.processengine.worker.FailJobException</code> to manually manage retries and backoffs
 or you can configure <code>dev.bpm-crafters.process-api.worker.backoff-exceptions</code> to automatically back off for a specific duration
@@ -2298,7 +2329,7 @@ and not decrement the retry counter.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 30, 2026 14:12:08 UTC">November 30, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 23, 2026 18:13:47 UTC">December 23, 2026</span>
   </span>
 
     
