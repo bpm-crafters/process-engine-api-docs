@@ -1,6 +1,6 @@
-mkdocs<2.0.0
-mkdocs-git-committers-plugin
-mkdocs-material
-mike
-mkdocs-git-revision-date-localized-plugin
-mkdocs-multirepo-plugin
+mkdocs==1.6.1
+mkdocs-git-committers-plugin==0.2.3
+mkdocs-material==9.8.3
+mike==2.2.0
+mkdocs-git-revision-date-localized-plugin==1.8.0
+mkdocs-multirepo-plugin==0.8.3
