@@ -1950,31 +1950,28 @@
   <h1>Camunda 8 SaaS</h1>
 
 <p>If you start with a Camunda Platform 8, operated as SaaS, the following configuration is applicable for you.</p>
-<p>First add the corresponding adapter to your project's classpath:</p>
+<p>First add the corresponding adapter to your project's classpath. Set <code>process-engine-adapter-camunda-platform-c8.version</code> to
+the adapter version you want to use and <code>camunda.version</code> to the Camunda 8 version listed for it in the
+<a href="https://github.com/bpm-crafters/process-engine-adapters-camunda-8#compatibility">compatibility table</a>:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">&lt;dependencies&gt;</span>
 <span class="w">    </span><span class="nt">&lt;dependency&gt;</span>
 <span class="w">      </span><span class="nt">&lt;groupId&gt;</span>dev.bpm-crafters.process-engine-adapters<span class="nt">&lt;/groupId&gt;</span>
 <span class="w">      </span><span class="nt">&lt;artifactId&gt;</span>process-engine-adapter-camunda-platform-c8-spring-boot-starter<span class="nt">&lt;/artifactId&gt;</span>
+<span class="w">      </span><span class="nt">&lt;version&gt;</span>${process-engine-adapter-camunda-platform-c8.version}<span class="nt">&lt;/version&gt;</span>
 <span class="w">    </span><span class="nt">&lt;/dependency&gt;</span>
 
 <span class="w">    </span><span class="cm">&lt;!-- We need the camunda client too --&gt;</span>
 <span class="w">    </span><span class="nt">&lt;dependency&gt;</span>
 <span class="w">      </span><span class="nt">&lt;groupId&gt;</span>io.camunda<span class="nt">&lt;/groupId&gt;</span>
 <span class="w">      </span><span class="nt">&lt;artifactId&gt;</span>camunda-spring-boot-starter<span class="nt">&lt;/artifactId&gt;</span>
-<span class="w">      </span><span class="nt">&lt;version&gt;</span>8.8.3<span class="nt">&lt;/version&gt;</span>
-<span class="w">    </span><span class="nt">&lt;/dependency&gt;</span>
-<span class="w">    </span><span class="nt">&lt;dependency&gt;</span>
-<span class="w">      </span><span class="nt">&lt;groupId&gt;</span>io.camunda<span class="nt">&lt;/groupId&gt;</span>
-<span class="w">      </span><span class="nt">&lt;artifactId&gt;</span>camunda-tasklist-client-java<span class="nt">&lt;/artifactId&gt;</span>
-<span class="w">      </span><span class="nt">&lt;version&gt;</span>8.8.1<span class="nt">&lt;/version&gt;</span>
-<span class="w">      </span><span class="nt">&lt;exclusions&gt;</span>
-<span class="w">        </span><span class="nt">&lt;exclusion&gt;</span>
-<span class="w">          </span><span class="nt">&lt;groupId&gt;</span>io.camunda<span class="nt">&lt;/groupId&gt;</span>
-<span class="w">          </span><span class="nt">&lt;artifactId&gt;</span>camunda-client-java<span class="nt">&lt;/artifactId&gt;</span>
-<span class="w">        </span><span class="nt">&lt;/exclusion&gt;</span>
-<span class="w">      </span><span class="nt">&lt;/exclusions&gt;</span>
+<span class="w">      </span><span class="nt">&lt;version&gt;</span>${camunda.version}<span class="nt">&lt;/version&gt;</span>
 <span class="w">    </span><span class="nt">&lt;/dependency&gt;</span>
 
+<span class="w">    </span><span class="cm">&lt;!-- Required by the adapter at runtime, version managed by Spring Boot --&gt;</span>
+<span class="w">    </span><span class="nt">&lt;dependency&gt;</span>
+<span class="w">      </span><span class="nt">&lt;groupId&gt;</span>com.fasterxml.jackson.module<span class="nt">&lt;/groupId&gt;</span>
+<span class="w">      </span><span class="nt">&lt;artifactId&gt;</span>jackson-module-kotlin<span class="nt">&lt;/artifactId&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/dependency&gt;</span>
 <span class="nt">&lt;/dependencies&gt;</span>
 </code></pre></div>
 <p>Declare <code>org.springframework.boot:spring-boot-starter-validation</code> in your application if you use Bean Validation.
@@ -1991,18 +1988,17 @@ The adapter declares it as an optional dependency.</p>
 <span class="w">            </span><span class="nt">worker-id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">worker</span>
 <span class="w">          </span><span class="nt">user-tasks</span><span class="p">:</span>
 <span class="w">            </span><span class="nt">delivery-strategy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">subscription_refreshing</span>
-<span class="w">            </span><span class="nt">schedule-delivery-fixed-rate-in-seconds</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5000</span><span class="w"> </span><span class="c1"># every 5 seconds</span>
-<span class="w">            </span><span class="nt">tasklist-url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://${zeebe.client.cloud.region}.tasklist.camunda.io/${zeebe.client.cloud.clusterId}</span>
-<span class="w">            </span><span class="nt">fixed-rate-refresh-rate</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5000</span><span class="w"> </span><span class="c1"># every 5 seconds</span>
+<span class="w">            </span><span class="nt">schedule-delivery-fixed-rate-in-seconds</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5</span><span class="w"> </span><span class="c1"># every 5 seconds</span>
 
 <span class="nt">camunda</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">client</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">saas</span>
-<span class="w">    </span><span class="nt">region</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${ZEEBE_REGION}</span>
-<span class="w">    </span><span class="nt">cluster-id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${ZEEBE_CLUSTER_ID}</span>
+<span class="w">    </span><span class="nt">cloud</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">region</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${ZEEBE_REGION}</span>
+<span class="w">      </span><span class="nt">cluster-id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${ZEEBE_CLUSTER_ID}</span>
 <span class="w">    </span><span class="nt">auth</span><span class="p">:</span>
-<span class="w">      </span><span class="nt">clientId</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${ZEEBE_CLIENT_ID}</span>
-<span class="w">      </span><span class="nt">clientSecret</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${ZEEBE_CLIENT_SECRET}</span>
+<span class="w">      </span><span class="nt">client-id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${ZEEBE_CLIENT_ID}</span>
+<span class="w">      </span><span class="nt">client-secret</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${ZEEBE_CLIENT_SECRET}</span>
 </code></pre></div>
 
 
@@ -2024,7 +2020,7 @@ The adapter declares it as an optional dependency.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 29, 2026 09:40:10 UTC">December 29, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 29, 2026 10:24:16 UTC">December 29, 2026</span>
   </span>
 
     
